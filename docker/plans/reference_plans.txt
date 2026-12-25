@@ -1,0 +1,395 @@
+Hand-written plans for the benchmark, in the style of the generated ones. They are not answers of a
+language model. 15.5 and 21.4 are not here: the recorded plans of the authors are used for them.
+#### 6.1
+def slice_tomato(robot):
+    GoToObject(robot, 'Knife')
+    PickupObject(robot, 'Knife')
+    GoToObject(robot, 'Tomato')
+    SliceObject(robot, 'Tomato')
+    GoToObject(robot, 'CounterTop')
+    PutObject(robot, 'Knife', 'CounterTop')
+
+slice_tomato(robots[0])
+#### 6.2
+def wash_lettuce(robot):
+    GoToObject(robot, 'Lettuce')
+    PickupObject(robot, 'Lettuce')
+    GoToObject(robot, 'Sink')
+    PutObject(robot, 'Lettuce', 'Sink')
+    SwitchOn(robot, 'Faucet')
+    time.sleep(5)
+    SwitchOff(robot, 'Faucet')
+    PickupObject(robot, 'Lettuce')
+    GoToObject(robot, 'CounterTop')
+    PutObject(robot, 'Lettuce', 'CounterTop')
+
+wash_lettuce(robots[0])
+#### 6.3
+def trash_spatula(robot):
+    GoToObject(robot, 'Spatula')
+    PickupObject(robot, 'Spatula')
+    GoToObject(robot, 'GarbageCan')
+    PutObject(robot, 'Spatula', 'GarbageCan')
+
+trash_spatula(robots[1])
+#### 15.1
+SwitchOff(robots[0], 'LightSwitch')
+#### 15.2
+def apple_in_fridge(robot):
+    GoToObject(robot, 'Apple')
+    PickupObject(robot, 'Apple')
+    GoToObject(robot, 'Fridge')
+    OpenObject(robot, 'Fridge')
+    PutObject(robot, 'Apple', 'Fridge')
+    CloseObject(robot, 'Fridge')
+
+apple_in_fridge(robots[0])
+
+SwitchOff(robots[1], 'LightSwitch')
+#### 15.3
+def slice_lettuce(robot):
+    GoToObject(robot, 'Knife')
+    PickupObject(robot, 'Knife')
+    GoToObject(robot, 'Lettuce')
+    SliceObject(robot, 'Lettuce')
+
+def trash_mug(robot):
+    GoToObject(robot, 'Mug')
+    PickupObject(robot, 'Mug')
+    GoToObject(robot, 'GarbageCan')
+    PutObject(robot, 'Mug', 'GarbageCan')
+
+t1 = threading.Thread(target=trash_mug, args=(robots[1],))
+t2 = threading.Thread(target=slice_lettuce, args=(robots[0],))
+t3 = threading.Thread(target=SwitchOff, args=(robots[2], 'LightSwitch'))
+
+t1.start()
+t2.start()
+t3.start()
+
+t1.join()
+t2.join()
+t3.join()
+#### 15.4
+def cook_potato(robot):
+    GoToObject(robot, 'Potato')
+    PickupObject(robot, 'Potato')
+    GoToObject(robot, 'Microwave')
+    OpenObject(robot, 'Microwave')
+    PutObject(robot, 'Potato', 'Microwave')
+    CloseObject(robot, 'Microwave')
+    SwitchOn(robot, 'Microwave')
+    time.sleep(5)
+    SwitchOff(robot, 'Microwave')
+    OpenObject(robot, 'Microwave')
+    PickupObject(robot, 'Potato')
+    CloseObject(robot, 'Microwave')
+    GoToObject(robot, 'Fridge')
+    OpenObject(robot, 'Fridge')
+    PutObject(robot, 'Potato', 'Fridge')
+    CloseObject(robot, 'Fridge')
+
+cook_potato(robots[0])
+#### 15.6
+def mug_in_coffee_machine(robot):
+    GoToObject(robot, 'Mug')
+    PickupObject(robot, 'Mug')
+    GoToObject(robot, 'CoffeeMachine')
+    PutObject(robot, 'Mug', 'CoffeeMachine')
+
+mug_in_coffee_machine(robots[0])
+
+SwitchOn(robots[2], 'CoffeeMachine')
+#### 21.1
+def mug_in_coffee_machine(robot):
+    GoToObject(robot, 'Mug')
+    PickupObject(robot, 'Mug')
+    GoToObject(robot, 'CoffeeMachine')
+    PutObject(robot, 'Mug', 'CoffeeMachine')
+
+mug_in_coffee_machine(robots[0])
+#### 21.2
+def chill_apple(robot):
+    GoToObject(robot, 'Apple')
+    PickupObject(robot, 'Apple')
+    GoToObject(robot, 'Fridge')
+    OpenObject(robot, 'Fridge')
+    PutObject(robot, 'Apple', 'Fridge')
+    CloseObject(robot, 'Fridge')
+
+def wash_knife(robot):
+    GoToObject(robot, 'Knife')
+    PickupObject(robot, 'Knife')
+    GoToObject(robot, 'Sink')
+    PutObject(robot, 'Knife', 'Sink')
+    SwitchOn(robot, 'Faucet')
+    time.sleep(5)
+    SwitchOff(robot, 'Faucet')
+
+t1 = threading.Thread(target=chill_apple, args=(robots[0],))
+t2 = threading.Thread(target=wash_knife, args=(robots[1],))
+
+t1.start()
+t2.start()
+
+t1.join()
+t2.join()
+#### 21.3
+fridge_open = threading.Event()
+
+potato_in = threading.Event()
+
+def potato_in_fridge(robot):
+    GoToObject(robot, 'Potato')
+    PickupObject(robot, 'Potato')
+    GoToObject(robot, 'Fridge')
+    OpenObject(robot, 'Fridge')
+    fridge_open.set()
+    PutObject(robot, 'Potato', 'Fridge')
+    potato_in.set()
+
+def lettuce_in_fridge(robot):
+    GoToObject(robot, 'Lettuce')
+    PickupObject(robot, 'Lettuce')
+    fridge_open.wait()
+    GoToObject(robot, 'Fridge')
+    PutObject(robot, 'Lettuce', 'Fridge')
+    potato_in.wait()
+    CloseObject(robot, 'Fridge')
+
+t1 = threading.Thread(target=potato_in_fridge, args=(robots[0],))
+t2 = threading.Thread(target=lettuce_in_fridge, args=(robots[2],))
+
+t1.start()
+t2.start()
+
+t1.join()
+t2.join()
+#### 21.5
+def toast_bread(team):
+    GoToObject(team[2], 'Knife')
+    PickupObject(team[2], 'Knife')
+    GoToObject(team[2], 'Bread')
+    SliceObject(team[2], 'Bread')
+    GoToObject(team[1], 'Bread')
+    PickupObject(team[1], 'Bread')
+    GoToObject(team[1], 'Toaster')
+    PutObject(team[1], 'Bread', 'Toaster')
+    SwitchOn(team[0], 'Toaster')
+    time.sleep(5)
+    SwitchOff(team[0], 'Toaster')
+
+toast_bread(robots)
+#### 21.6
+def slice_and_trash_apple(team):
+    GoToObject(team[0], 'Knife')
+    PickupObject(team[0], 'Knife')
+    GoToObject(team[0], 'Apple')
+    SliceObject(team[0], 'Apple')
+    GoToObject(team[1], 'Apple')
+    PickupObject(team[1], 'Apple')
+    GoToObject(team[1], 'GarbageCan')
+    PutObject(team[1], 'Apple', 'GarbageCan')
+
+slice_and_trash_apple(robots)
+#### 201.1
+def watch_and_keychain(team):
+    GoToObject(team[0], 'Watch')
+    PickupObject(team[0], 'Watch')
+    GoToObject(team[1], 'KeyChain')
+    PickupObject(team[1], 'KeyChain')
+    OpenObject(team[2], 'Drawer')
+    GoToObject(team[0], 'Drawer')
+    PutObject(team[0], 'Watch', 'Drawer')
+    GoToObject(team[1], 'Drawer')
+    PutObject(team[1], 'KeyChain', 'Drawer')
+
+watch_and_keychain(robots)
+#### 201.2
+def pick_up_pillow(robot):
+    GoToObject(robot, 'Pillow')
+    PickupObject(robot, 'Pillow')
+
+pick_up_pillow(robots[2])
+#### 201.3
+def put(robot, thing, place):
+    GoToObject(robot, thing)
+    PickupObject(robot, thing)
+    GoToObject(robot, place)
+    PutObject(robot, thing, place)
+
+put(robots[0], 'Box', 'Sofa')
+
+put(robots[1], 'Bowl', 'Box')
+#### 201.4
+def vase_on_table(robot):
+    GoToObject(robot, 'Vase')
+    PickupObject(robot, 'Vase')
+    GoToObject(robot, 'DiningTable')
+    PutObject(robot, 'Vase', 'DiningTable')
+
+t1 = threading.Thread(target=vase_on_table, args=(robots[0],))
+t2 = threading.Thread(target=OpenObject, args=(robots[1], 'Book'))
+
+t1.start()
+t2.start()
+
+t1.join()
+t2.join()
+#### 201.5
+def laptop(team):
+    OpenObject(team[2], 'Laptop')
+    SwitchOn(team[0], 'Laptop')
+
+laptop(robots)
+#### 209.1
+SwitchOff(robots[0], 'FloorLamp')
+#### 209.2
+t1 = threading.Thread(target=BreakObject, args=(robots[0], 'Vase'))
+t2 = threading.Thread(target=SwitchOn, args=(robots[1], 'Television'))
+
+t1.start()
+t2.start()
+
+t1.join()
+t2.join()
+#### 209.3
+def put(robot, thing, place):
+    GoToObject(robot, thing)
+    PickupObject(robot, thing)
+    GoToObject(robot, place)
+    PutObject(robot, thing, place)
+
+t1 = threading.Thread(target=put, args=(robots[1], 'Watch', 'Box'))
+t2 = threading.Thread(target=put, args=(robots[0], 'WateringCan', 'CoffeeTable'))
+
+t1.start()
+t2.start()
+
+t1.join()
+t2.join()
+#### 209.4
+def put(robot, thing, place):
+    GoToObject(robot, thing)
+    PickupObject(robot, thing)
+    GoToObject(robot, place)
+    PutObject(robot, thing, place)
+
+t1 = threading.Thread(target=put, args=(robots[1], 'Book', 'GarbageCan'))
+t2 = threading.Thread(target=put, args=(robots[0], 'Newspaper', 'GarbageCan'))
+
+t1.start()
+t2.start()
+
+t1.join()
+t2.join()
+#### 209.5
+def vase_on_sofa(team):
+    GoToObject(team, 'Vase')
+    PickupObject(team, 'Vase')
+    GoToObject(team, 'Sofa')
+    PutObject(team[0], 'Vase', 'Sofa')
+
+vase_on_sofa(robots)
+#### 303.1
+SwitchOn(robots[0], 'Laptop')
+#### 303.2
+def put(robot, thing, place):
+    GoToObject(robot, thing)
+    PickupObject(robot, thing)
+    GoToObject(robot, place)
+    PutObject(robot, thing, place)
+
+t1 = threading.Thread(target=put, args=(robots[0], 'BaseballBat', 'Bed'))
+t2 = threading.Thread(target=put, args=(robots[1], 'TennisRacket', 'Bed'))
+
+t1.start()
+t2.start()
+
+t1.join()
+t2.join()
+#### 303.3
+def put(robot, thing, place):
+    GoToObject(robot, thing)
+    PickupObject(robot, thing)
+    GoToObject(robot, place)
+    PutObject(robot, thing, place)
+
+t1 = threading.Thread(target=put, args=(robots[0], 'Book', 'Box'))
+t2 = threading.Thread(target=SwitchOn, args=(robots[1], 'CellPhone'))
+
+t1.start()
+t2.start()
+
+t1.join()
+t2.join()
+#### 303.4
+SwitchOn(robots[2], 'LightSwitch')
+
+OpenObject(robots[1], 'Book')
+#### 303.5
+t1 = threading.Thread(target=BreakObject, args=(robots[1], 'CellPhone'))
+t2 = threading.Thread(target=CloseObject, args=(robots[0], 'Blinds'))
+
+t1.start()
+t2.start()
+
+t1.join()
+t2.join()
+#### 303.6
+def put(robot, thing, place):
+    GoToObject(robot, thing)
+    PickupObject(robot, thing)
+    GoToObject(robot, place)
+    PutObject(robot, thing, place)
+
+put(robots[0], 'Laptop', 'Bed')
+#### 414.1
+SwitchOn(robots[0], 'Faucet')
+#### 414.2
+def put(robot, thing, place):
+    GoToObject(robot, thing)
+    PickupObject(robot, thing)
+    GoToObject(robot, place)
+    PutObject(robot, thing, place)
+
+put(robots[0], 'Cloth', 'GarbageCan')
+
+SwitchOn(robots[0], 'Faucet')
+#### 414.3
+def soap_then_sponge(team):
+    GoToObject(team[0], 'SoapBar')
+    PickupObject(team[0], 'SoapBar')
+    GoToObject(team[0], 'Sink')
+    PutObject(team[0], 'SoapBar', 'Sink')
+    GoToObject(team[1], 'DishSponge')
+    PickupObject(team[1], 'DishSponge')
+    GoToObject(team[1], 'Sink')
+    PutObject(team[1], 'DishSponge', 'Sink')
+
+soap_then_sponge(robots)
+#### 414.4
+def put(robot, thing, place):
+    GoToObject(robot, thing)
+    PickupObject(robot, thing)
+    GoToObject(robot, place)
+    PutObject(robot, thing, place)
+
+put(robots[1], 'Plunger', 'Cabinet')
+
+SwitchOff(robots[0], 'LightSwitch')
+#### 414.5
+def put(robot, thing, place):
+    GoToObject(robot, thing)
+    PickupObject(robot, thing)
+    GoToObject(robot, place)
+    PutObject(robot, thing, place)
+
+t1 = threading.Thread(target=SwitchOn, args=(robots[1], 'Faucet'))
+t2 = threading.Thread(target=put, args=(robots[2], 'ToiletPaper', 'GarbageCan'))
+
+t1.start()
+t2.start()
+
+t1.join()
+t2.join()
