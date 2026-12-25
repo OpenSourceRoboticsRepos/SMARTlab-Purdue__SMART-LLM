@@ -140,10 +140,10 @@ fridge, which the upstream scorer counts as 1.0.
 
 ## How to reproduce
 
-First replication, with the local model of part C (`docker/run_llm.sh`), in the branch `osrr-replication` of our fork:
+First replication, with the local model of part C (`docker/run_llm.sh`), in the branch `osrr-replication-first` of our fork:
 
 ```bash
-git clone -b osrr-replication https://github.com/OpenSourceRoboticsRepos/SMARTlab-Purdue__SMART-LLM.git
+git clone -b osrr-replication-first https://github.com/OpenSourceRoboticsRepos/SMARTlab-Purdue__SMART-LLM.git
 cd SMARTlab-Purdue__SMART-LLM
 docker build -t smartllm:first .
 docker run --rm --gpus all -e NVIDIA_DRIVER_CAPABILITIES=all --network none smartllm:first     # part A, exit code 1
