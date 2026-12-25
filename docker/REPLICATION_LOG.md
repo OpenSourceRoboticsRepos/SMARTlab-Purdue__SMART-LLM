@@ -226,6 +226,8 @@ Remarks on the code, checked again:
 - **`PutObject`.** Tested with the real object lists: a robot at one of the drawers (2 in floor plan 201), countertops (4 in 6), or cabinets (9 in 414) gets this one in 38 of 80, 47 of 160 and 44 of 360 cases,
   so the choice is random. In floor plans 15, 21 and 414 the object `Sink` is not a receptacle, only `SinkBasin` is; this explains the message in the fork runs. With one line changed
   (names in the order of the list, only receptacles), and without the `set` in the other skills, 21.4 and 201.1 ran three times each: all 6 runs reached the goal, and no action failed (Exec 1.00).
+- **Fresh clone.** The branch of this pull request was cloned and built, and the default demo ran in this image: 15.5 with GCR 2.0 (goal reached, 171 s), 21.4 with SR:1 (78 s), exit code 0. With `STRICT=1` the same
+  scores give exit code 1 (tested with these scores, without the simulator).
 - **Not repeated**: images of 1000 pixels, and part C.
 
 ## Reviewer note (2026-12-25)
